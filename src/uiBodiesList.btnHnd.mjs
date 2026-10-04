@@ -20,7 +20,7 @@ const EX = {
 
   deleteBody(evt) {
     jq(app.editBody(evt)).remove();
-    app.saveAnno();
+    app.bodiesListWasModified();
   },
 
 
@@ -29,7 +29,7 @@ const EX = {
     if (!body) { return; }
     app.addBody(body);
     app.resetEditorFields();
-    app.saveAnno();
+    app.bodiesListWasModified();
   },
 
 
