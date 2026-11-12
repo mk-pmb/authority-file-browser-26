@@ -14,6 +14,9 @@ const { mapValues } = win.lib.lodash;
 
 const ignoreParam = Boolean; // just for signaling intent to linters.
 
+function padIf(s, b, a) { return s && ((b || '') + s + (a || '')); }
+
+
 const EX = {
 
   editorTextField(key, buttons) {
@@ -54,9 +57,14 @@ EX.hooks = {
 
   init() {
     const form = jq80.skel(jq('body').html(''), '<form id="root" method=get>',
-      '<section id="current-bodies-area">', [
+      '<section id="current-bodies-area" class="inbl">', [
         '<ul id="current-bodies-list">',
         '<p class="empty-list-hint">', ':' + voc('no_list_items'),
+      ],
+      '<section id="problems-area" class="inbl">', [
+        '=data-n-problems=0',
+        '<p class="title">', ':' + voc('problems_list_headline'),
+        '<ul id="problems-list">',
       ],
       '<section id="editor">', [
         ...EX.editorTextField('title', [
@@ -145,14 +153,24 @@ Object.assign(app, {
 
   async saveAnno() {
     const allBodies = [...app.otherBodies];
+    const lintTrace = padIf(app.cfg.lintProbPrefix || '', '', ': ');
     jq('#current-bodies-list > li').each(function each(idx, rawLi) {
       const annoModelBody = { ...app.cfg.bodyFilter };
       mapValues(app.editorBodyFieldsMap, function copy(ambKey, bodyKey) {
         annoModelBody[ambKey] = rawLi.bodyData[bodyKey];
       });
+      let lintFail = rawLi.refs.problems[0].title.trim();
+      lintFail = padIf(lintFail, lintTrace, '');
+      annoModelBody['ubhd:lintfail'] = (lintFail || undefined);
       allBodies.push(annoModelBody);
     });
     await app.rpcAdapter.sendRequest('updateEditorAnno', { body: allBodies });
+  },
+
+
+  showTitleAsMsgBox(evt) {
+    const { title } = evt.currentTarget;
+    if (title) { window.alert(title); } // eslint-disable-line no-alert
   },
 
 
