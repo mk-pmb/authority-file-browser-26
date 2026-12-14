@@ -36,6 +36,9 @@
     "eslint-plugin-n": "^17.16.2",
     "eslint-pretty-pmb": "^1.0.7"
   },
+  "overrides": {
+    "glob": "^15.0.3"
+  },
 
 
   "engines": { "npm": ">=7.0.0", "node": ">=24.0.0" }
